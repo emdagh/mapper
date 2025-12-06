@@ -1,0 +1,19 @@
+# Assuming you want to create a GeoPackage named 'data.gpkg'
+# For the first file, use -f and -overwrite
+ogr2ogr -f GPKG data.gpkg ${GML_FIRST}.gml -overwrite
+
+# For the remaining 6 files, use -update and -append
+ogr2ogr -update -append data.gpkg your_second_file.gml
+ogr2ogr -update -append data.gpkg your_third_file.gml
+# ... repeat for the rest of your GML files
+
+ogr2osm data.gpkg --output=${FILENAME_OSM} --translation=translation.py
+
+osmium cat ${FILENAME_OSM} -o N50_Kartdata_Export.pbf
+
+# Basic mkgmap command
+#java -jar splitter.jar ${FILENAME_OSM}
+java -jar mkgmap.jar --route --gmapsupp --description="My Custom Map" --family-id=100 --series-name="My GML Data Map" ${FILENAME_OSM}
+java -jar /bin/mkgmap.jar  --gmapsupp ./N50_Kartdata_Export.pbf 
+
+java -jar /bin/mkgmap.jar --style-file=garmin_style  --gmapsupp --gmapi --typ-file=contour_map.typ ${FILENAME_PBF}

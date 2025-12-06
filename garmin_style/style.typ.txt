@@ -1,0 +1,73 @@
+; TYP File Header
+[IMG]
+  ; Product ID for this TYP file (must be unique)
+  ProductCode=1
+  FID=9999
+  ; Map Style Name displayed in Garmin BaseCamp/Mapsource
+  MapName=Contour Line Style
+  
+; --- Major Contour Line Definition (Type ID 0x29) ---
+[LINE]
+  ; The Type ID assigned in your 'lines' file
+  Type=0x29
+  
+  ; --- Settings for Line Style at different zoom levels ---
+  ; Zoom 0: The highest zoom level (farthest out).
+  [END]
+  
+  ; Zoom 1: Medium Zoom Level (corresponds to mkgmap resolution 23)
+  [END]
+  
+  ; Zoom 2: Closest Zoom Level (corresponds to mkgmap resolution 24)
+  [END]
+  
+  ; Line Style Definition for all zoom levels
+  String1=0x01,0x02,0x02,0x01
+  ; RRR GGG BBB color definition (e.g., 100 050 000 is a dark brown)
+  Color=100,050,000
+  ; Width of the line in pixels
+  Width=3
+  
+  ; Label for the line feature (optional)
+  Label=Major Index Contour
+
+; --- Minor Contour Line Definition (Type ID 0x20) ---
+[LINE]
+  ; The Type ID assigned in your 'lines' file
+  Type=0x20
+  
+  ; --- Settings for Line Style at different zoom levels ---
+  [END]
+  [END]
+  [END]
+  
+  ; Line Style Definition for all zoom levels
+  ; String1 defines a line pattern (e.g., a dashed or dotted pattern)
+  String1=0x01,0x01,0x01,0x01 
+  ; A lighter brown color
+  Color=150,100,050
+  ; Thinner line width
+  Width=1
+  
+  ; Label for the line feature (optional)
+  Label=Intermediate Contour
+
+[END]
+
+[_polygon]
+Type=0x50
+;GRMN_TYPE: Surface Cover Areas/WOODS/Wooded or forested area/Non NT
+String=Woods
+String1=0x01,Forêt
+String2=0x02,Wald
+String4=0x03,Bos
+String6=0x07,Skog
+String7=0x15,Las
+String8=0x10,Floresta
+String9=0x05,Selva
+String10=0x0f,Skog
+ExtendedLabels=Y
+FontStyle=NoLabel (invisible)
+Xpm="0 0 1 0"
+"a c #80ee80"
+[end]
