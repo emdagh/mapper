@@ -16,4 +16,6 @@ osmium cat ${FILENAME_OSM} -o N50_Kartdata_Export.pbf
 java -jar mkgmap.jar --route --gmapsupp --description="My Custom Map" --family-id=100 --series-name="My GML Data Map" ${FILENAME_OSM}
 java -jar /bin/mkgmap.jar  --gmapsupp ./N50_Kartdata_Export.pbf 
 
+java -cp "/bin/mkgmap.jar:lib/*.jar" uk.me.parabola.mkgmap.main.TypCompiler ./garmin_style/style.txt style.typ
+
 java -jar /bin/mkgmap.jar --style-file=garmin_style  --gmapsupp --gmapi --typ-file=contour_map.typ ${FILENAME_PBF}

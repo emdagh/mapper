@@ -10,6 +10,11 @@ from urllib.parse import urlparse
 
 # --- Configuration ---
 FEED_URL = "https://nedlasting.geonorge.no/geonorge/ATOM-feeds/N50Kartdata_AtomFeedGML.xml"
+PARCEL_FEED_URL = 'http://nedlasting.geonorge.no/geonorge/ATOM-feeds/MatrikkelenEiendomskartTeig_AtomFeedGML.xml'
+ADDRESS_FEED_URL ='http://nedlasting.geonorge.no/geonorge/ATOM-feeds/MatrikkelenAdresse_AtomFeedGML.xml'
+
+ALL_FEEDS = [FEED_URL, PARCEL_FEED_URL, ADDRESS_FEED_URL]
+
 DOWNLOAD_DIR = "./geonorge_downloads"
 UNZIP_DIR = "./geonorge_unzipped" # Directory for extracted files (GML)
 GPKG_OUTPUT = "N50_Kartdata_Merged.gpkg" # NEW: Output file for the merged GeoPackage
@@ -338,29 +343,30 @@ def main():
     
     print(f"Filtering by ETRS/EPSG codes: {', '.join(target_etrs_codes)}")
     print("-" * 35)
+    downloaded_zip_paths = []
+    for feed in ALL_FEEDS:
+        # 1. Fetch the feed
+        print(f"Fetching feed from {feed}...")
+        try:
+            response = requests.get(feed, allow_redirects=True)
+            response.raise_for_status() # Check for bad status codes
+            feed_content = response.text
+        except requests.exceptions.RequestException as e:
+            print(f"Error fetching feed: {e}", file=sys.stderr)
+            sys.exit(1)
 
-    # 1. Fetch the feed
-    print(f"Fetching feed from {FEED_URL}...")
-    try:
-        response = requests.get(FEED_URL, allow_redirects=True)
-        response.raise_for_status() # Check for bad status codes
-        feed_content = response.text
-    except requests.exceptions.RequestException as e:
-        print(f"Error fetching feed: {e}", file=sys.stderr)
-        sys.exit(1)
-
-    # 2. Parse and filter links
-    print("Parsing feed and extracting download links...")
-    links_to_download = parse_feed(feed_content, target_communes, target_etrs_codes)
+        # 2. Parse and filter links
+        print("Parsing feed and extracting download links...")
+        links_to_download = parse_feed(feed_content, target_communes, target_etrs_codes)
     
-    if not links_to_download:
-        print(f"No matching entries found in the feed. ({target_communes})")
-        return
+        if not links_to_download:
+            print(f"No matching entries found in the feed. ({target_communes})")
+            return
 
-    print(f"Found {len(links_to_download)} files to download.")
+        print(f"Found {len(links_to_download)} files to download.")
 
-    # 3. Download the files
-    downloaded_zip_paths = download_files(links_to_download)
+        # 3. Download the files
+        downloaded_zip_paths.extend(download_files(links_to_download))
 
     # 4. Unzip the files
     if downloaded_zip_paths:

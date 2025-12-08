@@ -11,6 +11,7 @@ libgdal-dev \
  gdal-bin \
 openjdk-21-jre \
 osmctools \
+osmium-tool \
 nsis \
  #python3-gdal \
  && rm -rf /var/lib/apt/lists/*

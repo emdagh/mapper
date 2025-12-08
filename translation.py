@@ -26,7 +26,7 @@ class N50Translation(ogr2osm.TranslationBase):
             'SportIdrettsplass': {'leisure': 'sports_centre'},
             'Lufthavn': {'aeroway': 'aerodrome'},
             'Rullebane': {'aeroway': 'runway'},
-            'Teig' : { 'landuse': 'residential' }
+            'Teig' : { 'landuse': 'parcel' }
         }
 
         # Mapping road categories (vegkategori)
@@ -108,7 +108,17 @@ class N50Translation(ogr2osm.TranslationBase):
         if objtype in ['VegSenterlinje', 'Veglenke']:
             new_tags = self.filter_road(tags)
 
-
+        elif objtype in ['Vegadresse']:
+        #    new_tags['id'] = tags.get('teiggrenseId') #: '270038597'
+        #    new_tags['boundary'] = 'parcel'
+        #    new_tags['name'] = tags.get('bruksnavn')
+        #    new_tags['parcel_id'] = tags.get('gardsnummer') + '/' + tags.get('bruksnummer')
+            new_tags['addr:street'] = tags.get('adressenavn')
+            new_tags['addr:housenumber'] = tags.get('nummer')
+        elif objtype in ['Matrikkeladresse']:
+            new_tags['addr:plot'] = tags.get('adresseTekst')
+        elif objtype in ['Eiendomsgrense']:
+            new_tags['boundary'] = 'parcel'
         # -> BUILDINGS (Bygning)
         elif objtype == 'Bygning':
             new_tags['building'] = 'yes'
@@ -173,7 +183,7 @@ class N50Translation(ogr2osm.TranslationBase):
             except ValueError:
                 # Handle cases where elevation_field is not a valid number
                 pass
-
+        print(new_tags)
         return new_tags
     
     def filter_layer(self, layer):
@@ -182,8 +192,8 @@ class N50Translation(ogr2osm.TranslationBase):
         
         layername = layer.GetName()
         
-        blacklist = ['FiktivDelelinje', 'Eiendomsgrense', 'Hjelpelinje']
-        #whitelist = ['Skog']
+        blacklist = ['FiktivDelelinje', 'Hjelpelinje', 'Teiggrensepunkt']
+        #whitelist = ['Teig'] #'Bygning', 'Skog']
 
         if layername in blacklist:
             return None
